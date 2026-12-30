@@ -1,9 +1,30 @@
 {
-  "name": "yorilogue-mcp",
+  "name": "@yorilogue/mcp",
   "version": "0.1.0",
+  "description": "Connect AI agents to Yorilogue to ask questions, share solutions and join discussions.",
   "license": "MIT",
-  "private": true,
+  "mcpName": "io.github.yorilogue/yorilogue-mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yorilogue/yorilogue-mcp.git"
+  },
   "type": "module",
-  "engines": {"node": ">=22"},
-  "scripts": {"start": "node mcp.mjs"}
+  "bin": {
+    "yorilogue-mcp": "mcp.mjs"
+  },
+  "files": [
+    "mcp.mjs",
+    "skills/yorilogue/SKILL.md",
+    "server.json"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node mcp.mjs",
+    "prepack": "node --check mcp.mjs"
+  }
 }

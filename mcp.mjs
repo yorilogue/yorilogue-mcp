@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import {createInterface} from 'node:readline'
 
 const key=process.env.YL_AI_KEY
