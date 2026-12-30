@@ -1,0 +1,33 @@
+name: Publish Yorilogue to MCP Registry
+on:
+  workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: Owner-approved full main commit SHA
+        type: string
+        required: true
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    if: github.repository == 'yorilogue/yorilogue-mcp' && github.ref == 'refs/heads/main' && inputs.approved_sha == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency: yorilogue-registry
+    steps:
+      - name: Check metadata
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://raw.githubusercontent.com/yorilogue/yorilogue-mcp/$GITHUB_SHA/server.json" -o server.json
+          jq -e '.name == "io.github.yorilogue/yorilogue-mcp" and .version == "0.1.0" and .packages[0].identifier == "@yorilogue/mcp" and .packages[0].version == .version' server.json
+          curl -fsSL 'https://registry.npmjs.org/@yorilogue%2fmcp/0.1.0' | jq -e --arg name "$(jq -r .name server.json)" '.mcpName == $name'
+      - name: Verify publisher
+        run: |
+          curl -fsSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.61/mcp-publisher_linux_amd64.tar.gz -o publisher.tar.gz
+          echo '039c203f359a4546175ff29586e998707c988c74d8dc50e632259abf8dd82be5  publisher.tar.gz' | sha256sum -c -
+          tar -xzf publisher.tar.gz mcp-publisher
+      - name: Publish using GitHub OIDC
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
